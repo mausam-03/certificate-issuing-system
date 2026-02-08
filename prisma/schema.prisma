@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id            Int                 @id @default(autoincrement())
+  name          String
+  email         String              @unique
+  password      String
+  role          Role                @default(USER)
+
+  courseAccess  UserCourseAccess[]
+  certificates  Certificate[]
+
+  createdAt     DateTime            @default(now())
+}
+
+model Course {
+  id            Int                 @id @default(autoincrement())
+  title         String
+  description   String?
+
+  courseAccess  UserCourseAccess[]
+  certificates  Certificate[]
+
+  createdAt     DateTime            @default(now())
+}
+
+model UserCourseAccess {
+  id            Int       @id @default(autoincrement())
+
+  userId        Int
+  courseId      Int
+
+  /// Access & progress
+  isEnrolled    Boolean   @default(true)
+  isCompleted   Boolean   @default(false)
+
+  enrolledAt    DateTime  @default(now())
+  completedAt   DateTime?
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course        Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  certificate Certificate?
+
+  @@unique([userId, courseId]) // one access record per user per course
+}
+
+model Certificate {
+  id             Int      @id @default(autoincrement())
+
+  /// Public verification ID
+  certificateId  String   @unique
+
+  userId         Int
+  courseId       Int
+  accessId       Int      @unique
+
+  pdfUrl         String
+  issuedAt       DateTime @default(now())
+
+  user           User             @relation(fields: [userId], references: [id])
+  course         Course           @relation(fields: [courseId], references: [id])
+  access         UserCourseAccess @relation(fields: [accessId], references: [id])
+}
+
+enum Role {
+  USER
+  ADMIN
+}

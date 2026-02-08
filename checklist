@@ -1,0 +1,13 @@
+authentication middlewares
+setting up index.js
+setting up template of certificate
+certificate generation planning- cron and manual
+certificate identifier and its confirmation system
+sending a notification that there certificates are generated via mail
+✅ Public certificate verification
+
+☁️ Cloud storage (S3 / GCS)
+
+🔄 Async job queue
+
+🔐 Signed PDF & QR verification
