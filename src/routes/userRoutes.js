@@ -1,6 +1,5 @@
 import express from "express";
 import {
-  register,
   adminCreate,
   getUsers,
   getUser
@@ -13,8 +12,6 @@ import {
 
 const router = express.Router();
 
-// Public registration
-router.post("/register", register);
 
 // ADMIN only
 router.post("/", authenticate, authorizeAdmin, adminCreate);

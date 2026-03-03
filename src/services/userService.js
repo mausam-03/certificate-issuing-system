@@ -1,24 +1,7 @@
 import bcrypt from "bcrypt";
 import * as userDao from "../dao/userDao.js";
 
-export const registerUser = async ({ name, email, password }) => {
-  if (!name || !email || !password) {
-    throw new Error("All fields are required");
-  }
 
-  const existing = await userDao.findUserByEmail(email);
-  if (existing) {
-    throw new Error("User already exists");
-  }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  return userDao.createUser({
-    name,
-    email,
-    password: hashedPassword
-  });
-};
 
 export const adminCreateUser = async ({ name, email, password, role }) => {
   const hashedPassword = await bcrypt.hash(password, 10);
