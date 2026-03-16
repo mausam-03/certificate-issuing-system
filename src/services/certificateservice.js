@@ -6,15 +6,57 @@ import { getPrisma } from "../config/prismaclient.js";
 const prisma = getPrisma();
 
 export const generateCertificate = async ({ userId, courseId }) => {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
 
-  if (!user || !course) {
-    throw new Error("Invalid user or course");
+  //  check user
+  const user = await prisma.user.findUnique({
+    where: { id: userId }
+  });
+
+  if (!user) {
+    throw new Error("User not found");
   }
 
+  // check course
+  const course = await prisma.course.findUnique({
+    where: { id: courseId }
+  });
+
+  if (!course) {
+    throw new Error("Course not found");
+  }
+
+  // check enrollment
+  const access = await prisma.userCourseAccess.findFirst({
+    where: {
+      userId,
+      courseId
+    }
+  });
+
+  if (!access) {
+    throw new Error("User not enrolled in this course");
+  }
+
+  // check completion
+  if (!access.isCompleted) {
+    throw new Error("Course not completed yet");
+  }
+
+  // prevent duplicate certificate
+  const existing = await prisma.certificate.findUnique({
+    where: {
+      accessId: access.id
+    }
+  });
+
+  if (existing) {
+    return existing;
+  }
+
+  // generate certificate id
   const certificateId = crypto.randomUUID();
 
+  // generate PDF
   const pdfUrl = await generateCertificatePDF({
     name: user.name,
     course: course.title,
@@ -22,10 +64,16 @@ export const generateCertificate = async ({ userId, courseId }) => {
     issuedAt: new Date().toDateString()
   });
 
-  return issueCertificate({
-    certificateId,
-    userId,
-    courseId,
-    pdfUrl
+  // store certificate
+  const certificate = await prisma.certificate.create({
+    data: {
+      certificateId,
+      userId,
+      courseId,
+      accessId: access.id,
+      pdfUrl
+    }
   });
+
+  return certificate;
 };

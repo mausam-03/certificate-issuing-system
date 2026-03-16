@@ -14,4 +14,19 @@ export const myCertificates = async (req, res) => {
   const certs = await getUserCertificates(req.user.userId);
   res.json(certs);
 };
-    
+export const generateCertificate = async (req, res, next) => {
+  try {
+    const userId = req.user.userId;
+    const courseId = parseInt(req.params.courseId);
+
+    const certificate = await certificateService.generate(userId, courseId);
+
+    res.status(201).json({
+      message: "Certificate generated successfully",
+      data: certificate
+    });
+
+  } catch (err) {
+    next(err);
+  }
+};

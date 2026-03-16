@@ -33,3 +33,19 @@ export const removeEnrollment = async (userId, courseId) => {
 
   return courseAccessDao.removeEnrollment(userId, courseId);
 };
+
+
+export const markComplete = async (userId, courseId) => {
+
+  const enrollment = await courseAccessDao.findEnrollment(userId, courseId);
+
+  if (!enrollment) {
+    throw new Error("User is not enrolled in this course");
+  }
+
+  if (enrollment.isCompleted) {
+    throw new Error("Course already completed");
+  }
+
+  return courseAccessDao.completeCourse(enrollment.id);
+};
