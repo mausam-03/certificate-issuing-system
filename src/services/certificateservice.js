@@ -77,3 +77,25 @@ export const generateCertificate = async ({ userId, courseId }) => {
 
   return certificate;
 };
+export const verify = async (certificateId) => {
+
+  const certificate = await prisma.certificate.findUnique({
+    where: { certificateId },
+    include: {
+      user: true,
+      course: true
+    }
+  });
+
+  if (!certificate) {
+    throw new Error("Invalid certificate");
+  }
+
+  return {
+    name: certificate.user.name,
+    email: certificate.user.email, // optional
+    course: certificate.course.title,
+    issuedAt: certificate.issuedAt,
+    certificateId: certificate.certificateId
+  };
+};

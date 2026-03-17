@@ -30,3 +30,22 @@ export const generateCertificate = async (req, res, next) => {
     next(err);
   }
 };
+
+export const verifyCertificate = async (req, res, next) => {
+  try {
+    const { certificateId } = req.params;
+
+    const result = await certService.verify(certificateId);
+
+    res.json({
+      verified: true,
+      data: result
+    });
+
+  } catch (err) {
+    res.status(404).json({
+      verified: false,
+      error: err.message
+    });
+  }
+};
