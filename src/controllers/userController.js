@@ -24,3 +24,18 @@ export const getUser = async (req, res) => {
     res.status(404).json({ error: err.message });
   }
 };
+export const getMyEnrollments = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+
+    const enrollments = await userService.getEnrollments(userId);
+
+    res.json({
+      count: enrollments.length,
+      data: enrollments
+    });
+
+  } catch (err) {
+    next(err);
+  }
+};

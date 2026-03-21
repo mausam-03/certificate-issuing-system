@@ -2,7 +2,8 @@ import express from "express";
 import {
   adminCreate,
   getUsers,
-  getUser
+  getUser,
+  getMyEnrollments
 } from "../controllers/userController.js";
 
 import {
@@ -17,5 +18,6 @@ const router = express.Router();
 router.post("/", authenticate, authorizeAdmin, adminCreate);
 router.get("/", authenticate, authorizeAdmin, getUsers);
 router.get("/:id", authenticate, authorizeAdmin, getUser);
+router.get("/me/enrollments", authenticate, getMyEnrollments); 
 
 export default router;

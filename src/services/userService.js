@@ -23,3 +23,24 @@ export const getUser = async (id) => {
   if (!user) throw new Error("User not found");
   return user;
 };
+export const getEnrollments = async (userId) => {
+
+  const enrollments = await prisma.userCourseAccess.findMany({
+    where: {
+      userId
+    },
+    include: {
+      course: true
+    },
+    orderBy: {
+      createdAt: "desc"
+    }
+  });
+
+  return enrollments.map(e => ({
+    courseId: e.course.id,
+    title: e.course.title,
+    isCompleted: e.isCompleted,
+    enrolledAt: e.createdAt
+  }));
+};
