@@ -11,3 +11,14 @@ export const getUserCertificates = (userId) => {
     include: { course: true }
   });
 };
+export const findByAccessId = (accessId) => {
+  return prisma.certificate.findUnique({
+    where: { accessId }
+  });
+};
+
+export const createCertificate = (data) => {
+  return prisma.certificate.create({
+    data
+  });
+};

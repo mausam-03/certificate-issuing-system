@@ -3,34 +3,28 @@ import { getUserCertificates } from "../dao/certificatedao.js";
 
 export const issue = async (req, res) => {
   try {
-    const { userId, courseId } = req.body;
+    const userId = req.user.id;
+    const { courseId } = req.body;
+
     const cert = await certService.generateCertificate({ userId, courseId });
-    res.status(201).json(cert);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-};
-export const myCertificates = async (req, res) => {
-  const certs = await getUserCertificates(req.user.userId);
-  res.json(certs);
-};
-export const generateCertificate = async (req, res, next) => {
-  try {
-    const userId = req.user.userId;
-    const courseId = parseInt(req.params.courseId);
 
-    const certificate = await certificateService.generate(userId, courseId);
-
-    res.status(201).json({
-      message: "Certificate generated successfully",
-      data: certificate
+    res.status(200).json({
+      success: true,
+      message: "Certificate issued successfully",
+      data: cert
     });
 
   } catch (err) {
-    next(err);
+    res.status(400).json({
+      success: false,
+      error: err.message
+    });
   }
 };
-
+export const myCertificates = async (req, res) => {
+  const certs = await getUserCertificates(req.user.Id);
+  res.json(certs);
+};
 export const verifyCertificate = async (req, res, next) => {
   try {
     const { certificateId } = req.params;

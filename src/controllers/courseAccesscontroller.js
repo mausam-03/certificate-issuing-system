@@ -43,7 +43,7 @@ export const removeSelfFromCourse = async (req, res, next) => {
 
 export const markCourseComplete = async (req, res, next) => {
   try {
-    const userId = req.user.userId;
+    const userId = req.user.Id;
     const courseId = parseInt(req.params.courseId);
 
     const result = await courseAccessService.markComplete(userId, courseId);

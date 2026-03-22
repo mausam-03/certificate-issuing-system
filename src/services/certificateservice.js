@@ -1,81 +1,63 @@
 import crypto from "crypto";
-import { issueCertificate } from "../dao/certificatedao.js";
+import * as certificatedao from "../dao/certificatedao.js";
 import { generateCertificatePDF } from "../utils/pdfgeneration.js";
 import { getPrisma } from "../config/prismaclient.js";
+import { nanoid } from "nanoid";
 
 const prisma = getPrisma();
 
 export const generateCertificate = async ({ userId, courseId }) => {
 
-  //  check user
-  const user = await prisma.user.findUnique({
-    where: { id: userId }
-  });
-
-  if (!user) {
-    throw new Error("User not found");
-  }
-
-  // check course
-  const course = await prisma.course.findUnique({
-    where: { id: courseId }
-  });
-
-  if (!course) {
-    throw new Error("Course not found");
-  }
-
-  // check enrollment
-  const access = await prisma.userCourseAccess.findFirst({
-    where: {
-      userId,
-      courseId
-    }
-  });
+  // 1️ Get user course access
+  const access = await courseAccessDao.getAccess(userId, courseId);
 
   if (!access) {
-    throw new Error("User not enrolled in this course");
+    throw new Error("User not enrolled in course");
   }
 
-  // check completion
   if (!access.isCompleted) {
     throw new Error("Course not completed yet");
   }
 
-  // prevent duplicate certificate
-  const existing = await prisma.certificate.findUnique({
-    where: {
-      accessId: access.id
-    }
-  });
+  // 2️Prevent duplicate certificate
+  const existing = await certificatedao.findByAccessId(access.id);
 
   if (existing) {
-    return existing;
+    return existing; // Return existing instead of creating new
   }
 
-  // generate certificate id
-  const certificateId = crypto.randomUUID();
+  // 3 Generate unique certificate ID
+  const certificateId = `CERT-${nanoid(8)}`;
 
-  // generate PDF
+  // 4️Generate PDF
   const pdfUrl = await generateCertificatePDF({
-    name: user.name,
-    course: course.title,
+    name: access.user.name,
+    course: access.course.title,
     certificateId,
     issuedAt: new Date().toDateString()
   });
 
-  // store certificate
-  const certificate = await prisma.certificate.create({
-    data: {
+  // 5️ Save certificate in DB
+  try {
+    const cert = await certificatedao.issueCertificate({
       certificateId,
       userId,
       courseId,
       accessId: access.id,
       pdfUrl
-    }
-  });
+    });
 
-  return certificate;
+    return cert;
+
+  } catch (err) {
+
+    // Handle race condition (double request)
+    if (err.code === "P2002") {
+      return await certificatedao.findByAccessId(access.id);
+    }
+
+    throw err;
+  }
 };
 export const verify = async (certificateId) => {
 

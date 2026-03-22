@@ -55,3 +55,18 @@ export const completeCourse = (accessId) => {
     }
   });
 };
+
+export const getAccess = (userId, courseId) => {
+  return prisma.userCourseAccess.findUnique({
+    where: {
+      userId_courseId: {
+        userId: Number(userId),
+        courseId: Number(courseId)
+      }
+    },
+    include: {
+      user: true,
+      course: true
+    }
+  });
+};
