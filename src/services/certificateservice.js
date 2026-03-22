@@ -78,6 +78,7 @@ export const verify = async (certificateId) => {
     email: certificate.user.email, // optional
     course: certificate.course.title,
     issuedAt: certificate.issuedAt,
-    certificateId: certificate.certificateId
+    certificateId: certificate.certificateId,
+    pdfUrl: certificate.pdfUrl
   };
 };

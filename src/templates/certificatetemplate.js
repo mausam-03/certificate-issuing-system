@@ -26,6 +26,11 @@ export const certificateHTML = ({ name, course, certificateId, issuedAt }) => `
   <h2>${course}</h2>
 
   <p>Issued on ${issuedAt}</p>
+  
+   <!-- QR CODE -->
+  <div class="qr">
+    <img src="${qrCode}" width="120" />
+  </div>
 
   <div class="id">
     Certificate ID: ${certificateId}
