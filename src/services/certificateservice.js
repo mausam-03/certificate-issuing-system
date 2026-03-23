@@ -3,6 +3,7 @@ import * as certificatedao from "../dao/certificatedao.js";
 import { generateCertificatePDF } from "../utils/pdfgeneration.js";
 import { getPrisma } from "../config/prismaclient.js";
 import { nanoid } from "nanoid";
+import { sendCertificateEmail } from "../utils/emailService.js";
 
 const prisma = getPrisma();
 
@@ -46,6 +47,14 @@ export const generateCertificate = async ({ userId, courseId }) => {
       accessId: access.id,
       pdfUrl
     });
+    
+    await sendCertificateEmail({
+    to: access.user.email,
+    name: access.user.name,
+    course: access.course.title,
+    certificateId,
+    pdfPath: pdfUrl
+   });
 
     return cert;
 
