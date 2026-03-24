@@ -22,7 +22,9 @@ export const issue = async (req, res) => {
   }
 };
 export const myCertificates = async (req, res) => {
-  const certs = await getUserCertificates(req.user.Id);
+  const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 5;
+  const certs = await getUserCertificates(req.user.Id,page,limit);
   res.json(certs);
 };
 export const verifyCertificate = async (req, res, next) => {
