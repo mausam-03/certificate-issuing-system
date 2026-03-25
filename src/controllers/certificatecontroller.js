@@ -22,10 +22,25 @@ export const issue = async (req, res) => {
   }
 };
 export const myCertificates = async (req, res) => {
-  const page = parseInt(req.query.page) || 1;
+  try {
+    const userId = req.user.id; 
+
+    const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
-  const certs = await getUserCertificates(req.user.Id,page,limit);
-  res.json(certs);
+
+    const result = await getUserCertificates(userId, page, limit);
+
+    res.json({
+      success: true,
+      ...result
+    });
+
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
 };
 export const verifyCertificate = async (req, res, next) => {
   try {
