@@ -6,6 +6,10 @@ import certRoutes from "./routes/certificateroutes.js";
 import courseRoutes from "./routes/courseroutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import courseAccessRoutes from "./routes/courseAccessRoutes.js";
+import { startCertificateCron } from "./jobs/CertifiacteCron.js";
+
+//  Start the cron job for certificate recovery
+startCertificateCron();
 
 
 

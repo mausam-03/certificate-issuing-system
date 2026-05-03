@@ -70,3 +70,22 @@ export const getAccess = (userId, courseId) => {
     }
   });
 };
+
+export const findRecentCompletedWithoutCertificate = async () => {
+  const twoDaysAgo = new Date();
+  twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+
+  return prisma.userCourseAccess.findMany({
+    where: {
+      isCompleted: true,
+      completedAt: {
+        gte: twoDaysAgo
+      },
+      certificate: null //  no certificate yet
+    },
+    include: {
+      user: true,
+      course: true
+    }
+  });
+};
